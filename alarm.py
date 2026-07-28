@@ -6,6 +6,7 @@ from datetime import datetime, time, timedelta
 from time import sleep
 
 SOUND = "/System/Library/Sounds/Ping.aiff"
+SNOOZE = timedelta(minutes=5)
 
 _TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
 _DUR_RE = re.compile(r"^(\d+)([smh])$")
@@ -91,6 +92,15 @@ def main(argv):
             target, label = queue.pop(0)
             countdown(target, label, now)
             ring(label)
+            try:
+                choice = input("[s]nooze 5m / [d]ismiss (Enter)? ").strip().lower()
+            except EOFError:
+                choice = ""
+            if choice.startswith("s"):
+                snooze_target = now() + SNOOZE
+                queue.append((snooze_target, label))
+                queue.sort()
+                print(f"snoozed {label!r} until {snooze_target:%H:%M:%S}")
     except KeyboardInterrupt:
         print(f"\ncancelled — {len(queue)} alarm(s) abandoned")
         return 130
