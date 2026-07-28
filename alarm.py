@@ -1,6 +1,11 @@
 """One-shot blocking alarm clock CLI. Stdlib only."""
 import re
+import subprocess
+import sys
 from datetime import datetime, time, timedelta
+from time import sleep
+
+SOUND = "/System/Library/Sounds/Ping.aiff"
 
 _TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
 _DUR_RE = re.compile(r"^(\d+)([smh])$")
@@ -50,3 +55,47 @@ def next_occurrence(when, now):
     if target <= now:
         target += timedelta(days=1)
     return target
+
+
+def ring(label):
+    print(f"\n\a*** ALARM: {label} ***", flush=True)
+    for _ in range(3):
+        try:
+            subprocess.run(["afplay", SOUND], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError):
+            print("\a", end="", flush=True)
+            sleep(0.5)
+
+
+def countdown(target, label, now):
+    while True:
+        secs = int((target - now()).total_seconds())
+        if secs <= 0:
+            return
+        hms = f"{secs // 3600:02d}:{secs % 3600 // 60:02d}:{secs % 60:02d}"
+        print(f"\r{label!r} at {target:%H:%M:%S} — rings in {hms} ", end="", flush=True)
+        sleep(1)
+
+
+def main(argv):
+    try:
+        alarms = parse_args(argv)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    now = datetime.now
+    queue = sorted((next_occurrence(when, now()), label) for when, label in alarms)
+    try:
+        while queue:
+            target, label = queue.pop(0)
+            countdown(target, label, now)
+            ring(label)
+    except KeyboardInterrupt:
+        print(f"\ncancelled — {len(queue)} alarm(s) abandoned")
+        return 130
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
