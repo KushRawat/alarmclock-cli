@@ -93,11 +93,12 @@ def main(argv):
             countdown(target, label, now)
             ring(label)
             try:
-                choice = input("[s]nooze 5m / [d]ismiss (Enter)? ").strip().lower()
+                choice = input("snooze? s=5m, or e.g. 10s/25m/07:30 · Enter dismisses: ").strip().lower()
             except EOFError:
                 choice = ""
-            if choice.startswith("s"):
-                snooze_target = now() + SNOOZE
+            when = SNOOZE if choice == "s" else parse_when(choice)
+            if when is not None:
+                snooze_target = next_occurrence(when, now())
                 queue.append((snooze_target, label))
                 queue.sort()
                 print(f"snoozed {label!r} until {snooze_target:%H:%M:%S}")

@@ -12,8 +12,9 @@ Built in a 30-minute timebox — the commit log is the decision trail.
 - Words after a time token label that alarm (no quotes needed)
 
 Multiple alarms run soonest-first in one blocking process: live countdown line →
-ring (macOS `afplay` Ping, terminal-bell fallback) → `[s]nooze 5m / [d]ismiss` prompt.
-Ctrl+C anywhere exits cleanly.
+ring (macOS `afplay` Ping, terminal-bell fallback) → snooze prompt. At the prompt:
+`s` = 5m, any time token (`10s`, `25m`, `07:30`) = snooze that long / until then,
+Enter or anything else dismisses. Ctrl+C anywhere exits cleanly.
 
 ## Tests
 
@@ -44,7 +45,7 @@ zero real waiting.
 ## Non-goals
 
 No daemon/cron, no persistence, no TUI framework, no threading, no compound
-durations (`1h30m`), no configurable snooze length.
+durations (`1h30m`).
 
 ## How I used AI
 
