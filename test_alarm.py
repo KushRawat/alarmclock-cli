@@ -1,6 +1,8 @@
 from datetime import datetime, time, timedelta
 
-from alarm import next_occurrence, parse_when
+import pytest
+
+from alarm import next_occurrence, parse_args, parse_when
 
 NOW = datetime(2026, 7, 28, 12, 0, 0)  # fake clock: Tue 28 Jul, noon
 
@@ -40,3 +42,29 @@ def test_midnight_rollover():
 
 def test_relative_is_offset_from_now():
     assert next_occurrence(timedelta(minutes=25), NOW) == datetime(2026, 7, 28, 12, 25)
+
+
+def test_args_single_alarm_multiword_label():
+    assert parse_args(["07:30", "morning", "standup"]) == [(time(7, 30), "morning standup")]
+
+
+def test_args_multiple_alarms_pair_labels():
+    assert parse_args(["07:30", "standup", "25m", "tea", "10s", "demo"]) == [
+        (time(7, 30), "standup"),
+        (timedelta(minutes=25), "tea"),
+        (timedelta(seconds=10), "demo"),
+    ]
+
+
+def test_args_label_defaults_to_alarm():
+    assert parse_args(["10s"]) == [(timedelta(seconds=10), "alarm")]
+
+
+def test_args_leading_word_is_an_error():
+    with pytest.raises(ValueError, match="expected a time"):
+        parse_args(["tea", "25m"])
+
+
+def test_args_empty_is_an_error():
+    with pytest.raises(ValueError, match="usage"):
+        parse_args([])

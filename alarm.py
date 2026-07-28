@@ -19,6 +19,26 @@ def parse_when(token):
     return None
 
 
+USAGE = "usage: alarm WHEN [label ...] [WHEN [label ...] ...]   (WHEN = HH:MM | 10s | 25m | 2h)"
+
+
+def parse_args(argv):
+    """Tokens -> list of (when, label). Time-shaped tokens start an alarm;
+    the words after one form its label. Raises ValueError on bad input."""
+    if not argv:
+        raise ValueError(USAGE)
+    alarms = []
+    for tok in argv:
+        when = parse_when(tok)
+        if when is not None:
+            alarms.append((when, []))
+        elif alarms:
+            alarms[-1][1].append(tok)
+        else:
+            raise ValueError(f"expected a time, got {tok!r}\n{USAGE}")
+    return [(when, " ".join(words) or "alarm") for when, words in alarms]
+
+
 def next_occurrence(when, now):
     """Resolve a parsed value to an absolute datetime relative to `now`.
 
